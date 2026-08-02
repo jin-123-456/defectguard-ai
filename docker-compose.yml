@@ -1,0 +1,111 @@
+version: "3.9"
+
+services:
+  # ============================================================
+  # FastAPI Backend
+  # ============================================================
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: defectguard-api
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://defectguard:defectguard@postgres:5432/defectguard
+      - REDIS_URL=redis://redis:6379/0
+      - MINIO_ENDPOINT=minio:9000
+      - MINIO_ACCESS_KEY=minioadmin
+      - MINIO_SECRET_KEY=minioadmin
+      - MINIO_BUCKET=defectguard
+      - JWT_SECRET_KEY=defectguard-prod-secret-change-me
+      - APP_ENV=production
+      - CORS_ORIGINS=http://localhost:3000,http://localhost
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      minio:
+        condition: service_started
+    networks:
+      - defectguard-net
+    restart: unless-stopped
+
+  # ============================================================
+  # PostgreSQL Database
+  # ============================================================
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: defectguard-postgres
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: defectguard
+      POSTGRES_PASSWORD: defectguard
+      POSTGRES_DB: defectguard
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - defectguard-net
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U defectguard"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # ============================================================
+  # Redis (Cache & Queue)
+  # ============================================================
+  redis:
+    image: redis:7-alpine
+    container_name: defectguard-redis
+    ports:
+      - "6379:6379"
+    networks:
+      - defectguard-net
+    restart: unless-stopped
+
+  # ============================================================
+  # MinIO Object Storage
+  # ============================================================
+  minio:
+    image: minio/minio:latest
+    container_name: defectguard-minio
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    volumes:
+      - minio_data:/data
+    command: server /data --console-address ":9001"
+    networks:
+      - defectguard-net
+    restart: unless-stopped
+
+  # ============================================================
+  # React Frontend (Nginx serving built assets)
+  # ============================================================
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.prod
+    container_name: defectguard-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - api
+    networks:
+      - defectguard-net
+    restart: unless-stopped
+
+networks:
+  defectguard-net:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  minio_data:

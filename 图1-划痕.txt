@@ -1,0 +1,4 @@
+Total: 3 defects
+  airplane (minor) conf=42.6% method=YOLO
+  scratch (major) conf=95.0% method=YOLO
+  scratch (major) conf=82.0% method=YOLO

@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(cmd.exe /c \"where docker 2>&1 && python --list 2>&1 || py --list 2>&1\")",
+      "Bash(python run_dev.py)",
+      "Bash(curl -s http://localhost:8000/health)",
+      "Bash(taskkill //F //IM python.exe)",
+      "Bash(rm -f defectguard.db)",
+      "Bash(curl -s -X POST http://localhost:8000/api/v1/auth/register -H \"Content-Type: application/json\" -d \"{\\\\\"username\\\\\":\\\\\"admin\\\\\",\\\\\"email\\\\\":\\\\\"admin@defectguard.ai\\\\\",\\\\\"password\\\\\":\\\\\"admin123\\\\\",\\\\\"full_name\\\\\":\\\\\"System Admin\\\\\"}\")",
+      "Bash(npm install *)",
+      "Bash(curl -s http://localhost:3000)",
+      "Bash(curl -s -X POST http://localhost:8000/api/v1/auth/login -H \"Content-Type: application/json\" -d \"{\\\\\"username\\\\\":\\\\\"admin\\\\\",\\\\\"password\\\\\":\\\\\"admin123\\\\\"}\")"
+    ]
+  }
+}

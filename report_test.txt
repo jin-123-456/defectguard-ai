@@ -1,0 +1,7 @@
+⚠️ 报告生成失败: (sqlite3.OperationalError) database is locked
+[SQL: INSERT INTO inspection_reports (uuid, user_id, title, report_type, format, status, storage_key, file_size, template_name, report_data, inspection_ids, error_message, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id]
+[parameters: ('6ceaace26f4645868991d0c817c1893d', 3, '质检报告 - 2026-07-27 16:03', 'batch', 'PDF', 'GENERATING', None, None, None, '{}', '[]', None, '2026-07-27 16:03:10.888845', '2026-07-27 16:03:10.888845')]
+(Background on this error at: https://sqlalche.me/e/20/e3q8)
+
+请先进行缺陷检测，然后再生成报告。
+操作步骤：进入「缺陷检测」→ 上传图片 → 开始检测 → 回到这里说"生成报告"
