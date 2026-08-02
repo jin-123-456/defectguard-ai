@@ -38,3 +38,12 @@ Thumbs.db
 
 # YOLO models (large binary)
 *.pt
+
+# Temp test files
+backend/*.txt
+backend/*.pdf
+backend/*.db-shm
+backend/*.db-wal
+*.txt
+!requirements.txt
+!CLAUDE.md
